@@ -1,0 +1,29 @@
+/* Layout for desktop and tablet widths above 600px */
+:root {
+    --frame-padding: 3rem 2.5rem 2.5rem;
+    --corner-size: 42px;
+    --logo-size: clamp(2.5rem, 7vw, 5rem);
+    --logo-margin: 1.8rem;
+    --art-size: 160px;
+    --row-gap: 1rem;
+    --player-gap: .8rem;
+    --control-gap: .5rem;
+    --button-size: 40px;
+    --volume-width: 72px;
+    --dialog-width: 90vw;
+}
+
+.load-menu { left: 50%; transform: translateX(-50%); }
+
+@media (max-width: 1024px) {
+    :root {
+        --frame-padding: 2rem 1.5rem 1.8rem;
+        --logo-size: clamp(2rem, 5vw, 3.5rem);
+        --logo-margin: 1.2rem;
+        --art-size: 120px;
+        --row-gap: .7rem;
+        --player-gap: .5rem;
+        --control-gap: .3rem;
+        --dialog-width: 95vw;
+    }
+}

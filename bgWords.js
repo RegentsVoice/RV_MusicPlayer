@@ -3,6 +3,28 @@
     if (!bgContainer) return;
 
     const placedWords = [];
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const timers = new Set();
+    let resizeTimeout;
+
+    function schedule(callback, delay) {
+        const timer = setTimeout(() => {
+            timers.delete(timer);
+            callback();
+        }, delay);
+        timers.add(timer);
+        return timer;
+    }
+
+    function reset() {
+        timers.forEach(clearTimeout);
+        timers.clear();
+        bgContainer.replaceChildren();
+        placedWords.length = 0;
+        if (!motion.matches) {
+            for (let i = 0; i < 18; i++) spawnWord();
+        }
+    }
 
     function spawnWord() {
         const word = document.createElement('div');
@@ -18,8 +40,8 @@
         let x, y, safe = false, tries = 0;
 
         while (!safe && tries < 500) {
-            x = Math.random() * (window.innerWidth - w);
-            y = Math.random() * (window.innerHeight - h);
+            x = Math.random() * Math.max(0, window.innerWidth - w);
+            y = Math.random() * Math.max(0, window.innerHeight - h);
             safe = true;
 
             for (const p of placedWords) {
@@ -39,7 +61,7 @@
         }
 
         if (!safe) {
-            setTimeout(spawnWord, 1500);
+            schedule(spawnWord, 1500);
             return;
         }
 
@@ -57,13 +79,13 @@
 
         bgContainer.appendChild(word);
 
-        setTimeout(() => {
+        schedule(() => {
             word.classList.add('visible');
         }, 80);
 
-        setTimeout(() => {
+        schedule(() => {
             word.classList.remove('visible');
-            setTimeout(() => {
+            schedule(() => {
                 word.remove();
                 const i = placedWords.findIndex(p => p.x === x && p.y === y);
                 if (i !== -1) placedWords.splice(i, 1);
@@ -72,19 +94,10 @@
         }, life);
     }
 
-    for (let i = 0; i < 18; i++) {
-        spawnWord();
-    }
-
-    let resizeTimeout;
+    reset();
+    motion.addEventListener('change', reset);
     window.addEventListener('resize', () => {
         clearTimeout(resizeTimeout);
-        resizeTimeout = setTimeout(() => {
-            bgContainer.innerHTML = '';
-            placedWords.length = 0;
-            for (let i = 0; i < 18; i++) {
-                spawnWord();
-            }
-        }, 500);
+        resizeTimeout = setTimeout(reset, 500);
     });
 })();
